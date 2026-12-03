@@ -6,6 +6,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 PRIVATE_CACHE_CONTROL = "private, no-store"
+MISSING_CACHE_CONTROL = "public, max-age=0, s-maxage=60, must-revalidate"
 STATIC_CACHE_CONTROL = "public, max-age=3600, s-maxage=14400, must-revalidate"
 
 
@@ -33,7 +34,7 @@ def apply_cache_policy(request: Request, response: Response) -> None:
 
     if (
         request.method not in {"GET", "HEAD"}
-        or response.status_code not in {200, 304}
+        or response.status_code not in {200, 304, 404, 410}
         or "authorization" in request.headers
         or "Set-Cookie" in response.headers
         or any(
@@ -43,6 +44,10 @@ def apply_cache_policy(request: Request, response: Response) -> None:
         or (policy is not None and not policy(request))
     ):
         response.headers["Cache-Control"] = PRIVATE_CACHE_CONTROL
+        return
+
+    if response.status_code in {404, 410}:
+        response.headers["Cache-Control"] = MISSING_CACHE_CONTROL
         return
 
     # fastapi-cache supplies the remaining lifetime on cache hits.
