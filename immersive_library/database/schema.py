@@ -180,7 +180,7 @@ ANALYSIS_TRIGGERS = {
 async def create_triggers(database: Database, triggers: dict[str, str]) -> None:
     for name, trigger in triggers.items():
         await database.execute(f"DROP TRIGGER IF EXISTS {name}")
-        await database.execute(f"CREATE TRIGGER {name} {trigger}")
+        await database.execute(f"CREATE TRIGGER IF NOT EXISTS {name} {trigger}")
 
 
 def normalized(sql: str | None) -> str:
