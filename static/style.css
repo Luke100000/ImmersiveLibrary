@@ -1046,6 +1046,10 @@ footer a {
         border-left: 0;
     }
 
+    .kofi span {
+        display: none;
+    }
+
     .panel {
         padding: 20px;
     }

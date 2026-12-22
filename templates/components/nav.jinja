@@ -15,6 +15,10 @@
         </nav>
     {% endif %}
     <div class="site-account">
+        <a class="btn kofi" href="https://ko-fi.com/conczin" target="_blank" rel="noopener" title="Support me on Ko-fi">
+            <img src="/static/kofi.png" alt="Ko-fi" width="20" height="16">
+            <span>Support me</span>
+        </a>
         {% if project %}
             <template x-if="$store.auth.user">
                 <a class="btn" :href="`/{{ project | urlencode }}/users/${$store.auth.user.user_id}`">
