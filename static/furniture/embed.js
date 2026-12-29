@@ -183,7 +183,21 @@ function placeElement(object, element, idx) {
         (from[1] + to[1]) / 32 + hashToUnit(idx * 3 + 1) * jitter,
         (from[2] + to[2]) / 32 + hashToUnit(idx * 3 + 2) * jitter,
     );
-    object.rotation[element.Axis.value] = element.Rotation.value * (Math.PI / 180);
+    const euler = element.EulerXYZ?.value?.value;
+    if (Array.isArray(euler)) {
+        // Applied X, then Y, then Z, matching Immersive Furniture / Minecraft 26.x
+        object.rotation.set(
+            THREE.MathUtils.degToRad(euler[0] ?? 0),
+            THREE.MathUtils.degToRad(euler[1] ?? 0),
+            THREE.MathUtils.degToRad(euler[2] ?? 0),
+            'ZYX',
+        );
+    } else {
+        const axis = (element.Axis?.value ?? 'y').toLowerCase();
+        if (axis === 'x' || axis === 'y' || axis === 'z') {
+            object.rotation[axis] = THREE.MathUtils.degToRad(element.Rotation?.value ?? 0);
+        }
+    }
     return object;
 }
 
