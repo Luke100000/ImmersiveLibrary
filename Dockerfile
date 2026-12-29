@@ -32,14 +32,14 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --all-groups --no-group dev
 
 # Install Playwright Chromium for headless rendering
-RUN --mount=type=cache,target=/root/.cache/ms-playwright \
-    /app/.venv/bin/playwright install --with-deps chromium
+RUN /app/.venv/bin/playwright install chromium
 
 # Final stage
 FROM debian:bookworm-slim
 
 # Create a non-root user
 RUN apt-get update && apt-get install -y \
+    libatomic1 \
     libglib2.0-0 \
     libnss3 \
     libatk-bridge2.0-0 \
@@ -56,6 +56,8 @@ RUN apt-get update && apt-get install -y \
     libcups2 \
     libdrm2 \
     libasound2 \
+    libcairo2 \
+    libpango-1.0-0 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r app && useradd -r -g app app
 
@@ -74,6 +76,10 @@ WORKDIR /app
 
 # Switch to non-root user
 USER app
+
+# Verify Playwright driver and Chromium shared libraries are present
+RUN playwright --version \
+    && python -c 'from pathlib import Path; import subprocess; bins = [p for p in Path("/ms-playwright").rglob("*") if p.is_file() and p.name in {"chrome", "chrome-headless-shell"}]; assert bins, "No Chromium binaries found"; missing = [f"{b}: {line.strip()}" for b in bins for line in subprocess.check_output(["ldd", str(b)], text=True).splitlines() if "not found" in line]; assert not missing, "\n".join(missing)'
 
 # Prepare the database and run FastAPI with configurable workers
 CMD python -m immersive_library.database.prepare && exec fastapi run --host 0.0.0.0 --workers $FASTAPI_WORKERS /app/immersive_library/main.py
